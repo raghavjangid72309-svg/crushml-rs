@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 use std::process;
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
+use clap_complete::{generate, Shell};
 use crushml::diff::diff_checkpoints;
 use crushml::engine::{format_bytes_kb, format_params, run_crush, run_gguf_export, CrushConfig};
 use crushml::server::serve_dashboard;
@@ -25,8 +26,22 @@ enum ExportFormat {
     Gguf,
 }
 
+#[derive(Clone, ValueEnum)]
+enum CompletionShell {
+    Bash,
+    Zsh,
+    Fish,
+    Powershell,
+}
+
 #[derive(Subcommand)]
 enum Commands {
+    /// Generate shell completion scripts.
+    Completions {
+        /// Shell to generate completions for.
+        #[arg(value_enum)]
+        shell: CompletionShell,
+    },
     /// Print version, build platform, and Rayon thread count.
     Info {
         /// Emit machine-readable JSON to stdout.
@@ -93,6 +108,20 @@ fn validate_max_drop(max_drop: f64) -> Result<(), String> {
 fn main() {
     let cli = Cli::parse();
     match cli.command {
+        Commands::Completions { shell } => {
+            let shell = match shell {
+                CompletionShell::Bash => Shell::Bash,
+                CompletionShell::Zsh => Shell::Zsh,
+                CompletionShell::Fish => Shell::Fish,
+                CompletionShell::Powershell => Shell::PowerShell,
+            };
+            generate(
+                shell,
+                &mut Cli::command(),
+                "crushml",
+                &mut std::io::stdout(),
+            );
+        }
         Commands::Info { json } => {
             let version = env!("CARGO_PKG_VERSION");
             let os = std::env::consts::OS;

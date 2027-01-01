@@ -141,6 +141,40 @@ Export SafeTensors weights using Q4_0 and Q8_0 quantization.
 
 SafeTensors remains the default format. GGUF export produces tensor containers, not inference-ready models.
 
+## Shell completions
+
+Generate tab-completion scripts after installing `crushml`.
+
+### Bash
+
+```bash
+source <(crushml completions bash)
+```
+
+### Zsh
+
+```zsh
+mkdir -p ~/.zfunc
+crushml completions zsh > ~/.zfunc/_crushml
+```
+
+Add `fpath=(~/.zfunc $fpath)` before `compinit` in your `.zshrc`.
+
+### Fish
+
+```fish
+mkdir -p ~/.config/fish/completions
+crushml completions fish > ~/.config/fish/completions/crushml.fish
+```
+
+### PowerShell
+
+```powershell
+crushml completions powershell | Out-String | Invoke-Expression
+```
+
+Bash and PowerShell commands enable completions for the current session.
+
 ## Library Usage
 
 Two runnable examples in [`examples/`](examples/) use the library directly, without the CLI binary:
